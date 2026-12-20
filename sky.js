@@ -3,7 +3,7 @@
   const canvas=document.querySelector('#sky'),ctx=canvas.getContext('2d');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const glyph=new Image();
-  const particles=[];
+  const particles=[],visible=[],placed=new Map();
   const sprites=[24,56,144].map(width=>{
     const sprite=document.createElement('canvas');
     sprite.width=width;sprite.height=Math.round(width*.884);
@@ -13,6 +13,7 @@
   let px=0,py=0,active=false;
   function resize(){
     if(w===canvas.clientWidth&&h===canvas.clientHeight){if(reduced.matches)draw(0);return}
+    placed.clear();
     w=canvas.clientWidth;h=canvas.clientHeight;
     const dpr=Math.min(devicePixelRatio,1.5);
     canvas.width=w*dpr;canvas.height=h*dpr;
@@ -22,7 +23,7 @@
       const angle=Math.random()*Math.PI*2;
       particles.push({x:(Math.random()-.5)*1.55,y:(Math.random()-.5)*1.55,
         z:Math.random(),size:11+Math.random()**2*19,angle,spin:(Math.random()-.5)*.85,
-        band:Math.floor(Math.random()*32),dx:0,dy:0});
+        band:Math.floor(Math.random()*32),dx:0,dy:0,view:{}});
     }
     particles.length=count;
     if(reduced.matches)draw(0);
@@ -30,14 +31,15 @@
   function draw(now){
     const still=reduced.matches;
     if(!still)frame=requestAnimationFrame(draw);
-    if(!glyph.naturalWidth||(!still&&now-previous<25))return;
+    if(!glyph.naturalWidth||(!still&&!now))return;
     const dt=Math.min(65,now-previous)/1000;
     previous=now;
     if(!still)clock+=dt;
     const ease=1-Math.exp(-10*dt);
     travel+=(scrollY-travel)*ease;
     const advance=still?0:travel/3900+clock*.004;
-    const t=still?0:clock,visible=[];
+    const t=still?0:clock;
+    visible.length=0;
     ctx.clearRect(0,0,w,h);
     for(const s of particles){
       const depth=s.z-advance-Math.floor(s.z-advance);
@@ -46,17 +48,22 @@
       const x=w*.5+(s.x*w+Math.cos(s.angle+t*.19)*8)/z;
       const y=h*.47+(s.y*h+Math.sin(s.angle+t*.23)*10)/z;
       if(x < -size||x>w+size||y < -size||y>h+size)continue;
-      const distance=Math.hypot(x-px,y-py)||1;
+      // Soften the direction reversal when the pointer crosses a mark.
+      const distance=Math.sqrt((x-px)**2+(y-py)**2+36);
       const push=active&&!still?Math.max(0,1-distance/(95+size))**2*45/z:0;
       s.dx+=((x-px)/distance*push-s.dx)*ease;
       s.dy+=((y-py)/distance*push-s.dy)*ease;
       const alpha=Math.min(1,depth*15,(1-depth)*9)*(.29+.30*(1-depth)+starLevels[s.band]*.11);
-      visible.push({x:x+(still?0:s.dx),y:y+(still?0:s.dy),size,alpha,
-        rotation:s.spin+.15*Math.sin(s.angle+t*.24),z});
+      const view=s.view;
+      view.x=x+(still?0:s.dx);view.y=y+(still?0:s.dy);
+      view.size=size;view.alpha=alpha;view.z=z;
+      view.rotation=s.spin+.15*Math.sin(s.angle+t*.24);
+      visible.push(view);
     }
     // Fade distant marks when their projections cross a nearer one.
     visible.sort((a,b)=>a.z-b.z);
-    const placed=new Map(),cols=Math.ceil(w/80)+10;
+    for(const bucket of placed.values())bucket.length=0;
+    const cols=Math.ceil(w/80)+10;
     for(const p of visible){
       let fade=1;
       const cell=Math.floor(p.x/80)+Math.floor(p.y/80)*cols;
