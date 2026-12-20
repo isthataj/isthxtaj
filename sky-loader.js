@@ -9,7 +9,7 @@
    fallback=true;
    controller.abort();worker?.terminate();
    if(transferred)sky.replaceWith(sky.cloneNode(false));
-   const script=document.createElement('script');script.src='sky.js?v=4';document.body.append(script);
+   const script=document.createElement('script');script.src='sky.js?v=5';document.body.append(script);
  }
  if(!sky.transferControlToOffscreen || !window.createImageBitmap || !window.Worker)return simple();
  try{
@@ -17,7 +17,7 @@
    const sprite=document.createElement('canvas');sprite.width=160;sprite.height=142;
    sprite.getContext('2d').drawImage(glyph,0,0,160,142);
    const bitmap=await createImageBitmap(sprite);
-   worker=new Worker('field-worker.js');
+   worker=new Worker('field-worker.js?v=5');
    worker.onerror=simple;
    const canvas=sky.transferControlToOffscreen();transferred=true;
    worker.postMessage({canvas,glyph:bitmap},[canvas,bitmap]);

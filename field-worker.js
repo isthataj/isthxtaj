@@ -6,7 +6,7 @@ let ctx,canvas,scrollY=0,starLevels=new Float32Array(32),width,height,resolution
     return sprite;
   });
   let w,h,travel=0,clock=0,previous=0,frame=0;
-  let mx=0,my=0,px=0,py=0,active=false;
+  let px=0,py=0,active=false;
   function resize(){
     w=width;h=height;
     const dpr=resolution;
@@ -31,8 +31,6 @@ let ctx,canvas,scrollY=0,starLevels=new Float32Array(32),width,height,resolution
     if(!still)clock+=dt;
     const ease=1-Math.exp(-10*dt);
     travel+=(scrollY-travel)*ease;
-    mx+=((active?px/w-.5:0)-mx)*ease;
-    my+=((active?py/h-.5:0)-my)*ease;
     const advance=still?0:travel/3900+clock*.004;
     const t=still?0:clock,visible=[];
     ctx.clearRect(0,0,w,h);
@@ -40,8 +38,8 @@ let ctx,canvas,scrollY=0,starLevels=new Float32Array(32),width,height,resolution
       const depth=s.z-advance-Math.floor(s.z-advance);
       const z=.18+depth*1.45;
       const size=s.size*(1+.58*(1-depth)**3)/z*(w<640 ? .81 : 1);
-      const x=w*.5+(s.x*w+Math.cos(s.angle+t*.19)*8-(still?0:mx*45))/z;
-      const y=h*.47+(s.y*h+Math.sin(s.angle+t*.23)*10-(still?0:my*45))/z;
+      const x=w*.5+(s.x*w+Math.cos(s.angle+t*.19)*8)/z;
+      const y=h*.47+(s.y*h+Math.sin(s.angle+t*.23)*10)/z;
       if(x < -size||x>w+size||y < -size||y>h+size)continue;
       const distance=Math.hypot(x-px,y-py)||1;
       const push=active&&!still?Math.max(0,1-distance/(95+size))**2*45/z:0;
