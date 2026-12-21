@@ -87,7 +87,7 @@ header{backdrop-filter:none;background:#0b0812fa}
  .hero .socials::after{transform:scaleX(-1)}
 }
 @media(max-width:849px){
- .hero h1{width:min(100%,490px);margin-bottom:18px}
+ .hero h1{width:min(100%,85vw,490px);margin-bottom:18px}
  .hero .location::after{content:"";width:32px;height:2px;background:#b894d8}
  .hero .actions{margin-top:20px;gap:8px}
  .hero .btn{padding:12px clamp(9px,4vw,22px);font-size:14px}
