@@ -124,3 +124,26 @@ header{backdrop-filter:none;background:#0b0812fa}
  20%{opacity:1}
  100%{transform:var(--drift) scale(.35);opacity:0}
 }
+
+/* Keep the ink stationary on mobile. Only the narrow highlight moves. */
+.mobile-shine{display:none}
+@media(max-width:849px) and (prefers-reduced-motion:no-preference){
+ @supports (mask-image:url("signature-mask.svg")) or (-webkit-mask-image:url("signature-mask.svg")){
+  .glare{display:none;animation:none}
+  .mobile-shine{
+    display:block;position:absolute;inset:0;pointer-events:none;
+    -webkit-mask:url("signature-mask.svg") center/100% 100% no-repeat;
+    mask:url("signature-mask.svg") center/100% 100% no-repeat;
+  }
+  .mobile-shine::before{
+    content:"";position:absolute;inset:0 auto 0 0;width:31.214%;
+    background:linear-gradient(90deg,#e6caff00,#f5dfff8c 32%,white 50% 56%,#ffeaffbf 68%,#ead3ff00);
+    animation:mobile-polish 2s .55s cubic-bezier(.36,.1,.54,.95) both;
+  }
+ }
+}
+/* Match the original 108-unit stripe and its travel in the SVG viewBox. */
+@keyframes mobile-polish{
+ from{transform:translate3d(-128%,0,0) skewX(-16deg)}
+ to{transform:translate3d(346%,0,0) skewX(-16deg)}
+}
