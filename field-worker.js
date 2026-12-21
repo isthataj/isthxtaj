@@ -50,12 +50,15 @@ let ctx,canvas,scrollY=0,starLevels=new Float32Array(32),width,height,resolution
       s.dy+=((y-py)/distance*push-s.dy)*ease;
       const alpha=Math.min(1,depth*15,(1-depth)*9)*(.29+.30*(1-depth)+starLevels[s.band]*.11);
       const view=s.view;
-      view.x=x+(still?0:s.dx);view.y=y+(still?0:s.dy);
+      view.x=x;view.y=y;
+      // Limit outward movement near the viewport so hover cannot push marks offscreen.
+      view.dx=still?0:s.dx*Math.min(1,Math.max(0,s.dx<0?x:w-x)/(size+Math.abs(s.dx)));
+      view.dy=still?0:s.dy*Math.min(1,Math.max(0,s.dy<0?y:h-y)/(size+Math.abs(s.dy)));
       view.size=size;view.alpha=alpha;view.z=z;
       view.rotation=s.spin+.15*Math.sin(s.angle+t*.24);
       visible.push(view);
     }
-    // Fade distant marks when their projections cross a nearer one.
+    // Calculate overlap before hover offsets so the pointer never changes opacity.
     visible.sort((a,b)=>a.z-b.z);
     for(const bucket of placed.values())bucket.length=0;
     const cols=Math.ceil(w/80)+10;
@@ -78,7 +81,7 @@ let ctx,canvas,scrollY=0,starLevels=new Float32Array(32),width,height,resolution
         placed.get(k).push(p);
       }
       ctx.globalAlpha=p.alpha;
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rotation);
+      ctx.save();ctx.translate(p.x+p.dx,p.y+p.dy);ctx.rotate(p.rotation);
       ctx.drawImage(sprites[p.size<17?0:p.size<39?1:2],-p.size/2,-p.size*.442,p.size,p.size*.884);
       ctx.restore();
     }
