@@ -147,3 +147,12 @@ header{backdrop-filter:none;background:#0b0812fa}
  from{transform:translate3d(-128%,0,0) skewX(-16deg)}
  to{transform:translate3d(346%,0,0) skewX(-16deg)}
 }
+
+.hero h1 svg.spark-window{display:none}
+@media(max-width:849px) and (prefers-reduced-motion:no-preference){
+ /* A 64-unit square centered at (340,6) in the 346 × 178 signature. */
+ .hero h1 svg.spark-window{
+   display:block;position:absolute;pointer-events:none;animation:none;
+   width:18.49711%;left:89.30636%;top:-14.04494%;
+ }
+}

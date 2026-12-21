@@ -263,7 +263,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 #bf .btn, a.btn[href="#book"]{background:#39264d;border:1px solid #9676b4;color:#f6edff}#bf .btn:hover,a.btn[href="#book"]:hover{background:#513570}#bf #ok{background:#20172d;color:#f4effa}
 </style>
-<link rel="stylesheet" href="space.css?v=14">
+<link rel="stylesheet" href="space.css?v=15">
 <link rel="stylesheet" href="booking-motion.css">
 </head>
 <body>
@@ -336,7 +336,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <rect x="-54" width="108" height="184" y="-3" fill="url(#silver)" transform="skewX(-16)"/>
     </g>
   </g>
-  <g transform="translate(340 6)">
+  <g id="signature-spark" transform="translate(340 6)">
     <g class="twinkle">
       <circle r="23" fill="url(#spark-light)"/>
       <use href="#flare" transform="rotate(60) scale(.74)"/>
@@ -353,7 +353,27 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <circle r="1" style="--drift:translate(17px,-8px)"/>
     </g>
   </g>
-</g></svg><span class="mobile-shine" aria-hidden="true"></span></h1>
+</g></svg><span class="mobile-shine" aria-hidden="true"></span>
+<svg class="spark-window" aria-hidden="true" viewBox="0 0 64 64"></svg></h1>
+<script>
+(()=>{
+  // Keep the full pulse inside its own SVG viewport on mobile Safari.
+  const mobile=matchMedia('(max-width:849px)');
+  const spark=document.getElementById('signature-spark');
+  const original=spark.parentNode, padded=document.querySelector('.spark-window');
+  function placeSpark(){
+    if(mobile.matches){
+      spark.setAttribute("transform","translate(32 32)");
+      padded.append(spark);
+    }else if(spark.parentNode!==original){
+      spark.setAttribute("transform","translate(340 6)");
+      original.append(spark);
+    }
+  }
+  placeSpark();
+  mobile.addEventListener('change',placeSpark);
+})();
+</script>
     <div class="intro">
       <div class="location">New York</div>
       <div class="role">Music Producer <span>Mixing Engineer</span></div>
