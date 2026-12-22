@@ -263,7 +263,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 #bf .btn, a.btn[href="#book"]{background:#39264d;border:1px solid #9676b4;color:#f6edff}#bf .btn:hover,a.btn[href="#book"]:hover{background:#513570}#bf #ok{background:#20172d;color:#f4effa}
 </style>
-<link rel="stylesheet" href="space.css?v=15">
+<link rel="stylesheet" href="space.css?v=16">
 <link rel="stylesheet" href="booking-motion.css">
 </head>
 <body>
@@ -825,6 +825,34 @@ const starLevels=new Float32Array(32);
   pl.addEventListener('previewchange',sync);
   reduced.addEventListener('change',sync);
 })();
+// Animate the measured disclosure on mobile, including browsers without auto-height transitions.
+const mobileDisclosure=matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)');
+for(const panel of document.querySelectorAll('.services .inc')){
+  const summary=panel.querySelector('summary');
+  let motion;
+  summary.addEventListener('click',event=>{
+    if(!mobileDisclosure.matches||!panel.animate)return;
+    event.preventDefault();
+    if(motion){
+      motion.reverse();
+      panel.classList.toggle('closing');
+      return;
+    }
+    const opening=!panel.open;
+    const short=summary.offsetTop+summary.offsetHeight+panel.clientTop;
+    panel.open=true;
+    const full=panel.offsetHeight;
+    panel.classList.toggle('closing',!opening);
+    const heights=[{height:short+'px'},{height:full+'px'}];
+    motion=panel.animate(opening?heights:heights.reverse(),
+      {duration:400,easing:'cubic-bezier(.32,0,.2,1)'});
+    motion.onfinish=()=>{
+      panel.open=!panel.classList.contains('closing');
+      panel.classList.remove('closing');
+      motion=null;
+    };
+  });
+}
 // Ease a shared viewpoint toward the scroll and pointer position.
 (function depth(){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -871,7 +899,9 @@ const starLevels=new Float32Array(32);
       const yaw=hero?x*8:((small?(i%2?6:-6):-side*34)+(small?3:6)*progress)*(1-lift)+x*5*lift;
       const z=hero?12-distance*80:20*lift-distance*distance*(small?88:135)-Math.abs(side)*58*(1-lift);
       const rx='rotateX('+pitch.toFixed(2)+'deg)',ry='rotateY('+yaw.toFixed(2)+'deg)',tz='translateZ('+z.toFixed(1)+'px)';
-      const pose=hero?'perspective(1150px) '+rx+' '+ry+' '+tz:tz+' '+ry+' '+rx;
+      // On stacked cards, keep perspective local so the tall form cannot shift the pivot.
+      const stacked=w<=760&&el.parentElement.classList.contains('book');
+      const pose=stacked?'perspective(1200px) rotateX('+(tilt*5).toFixed(2)+'deg) scale('+(1-distance*.035).toFixed(4)+')':hero?'perspective(1150px) '+rx+' '+ry+' '+tz:tz+' '+ry+' '+rx;
       if(state.pose!==pose){el.style.transform=pose;state.pose=pose}
       if(state.near!==near){el.classList.toggle('is-near',near);state.near=near}
     }

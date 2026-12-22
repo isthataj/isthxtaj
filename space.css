@@ -20,7 +20,8 @@ h2{color:#efe7ff;text-shadow:0 2px #885fa1,0 5px #342244}
 .tracks .tr.on{border-color:#dfaefa;background:#37294b}
 @media(prefers-reduced-motion:no-preference){
 
- .plane:focus-within:not(h1){transform:none!important}
+ .plane:focus-within:not(h1):not(.services>.card){transform:none!important}
+ @media(min-width:761px){.services>.card:focus-within{transform:none!important}}
  .services,.tiles{padding-block:17px}
  .tracks .plane img,.tile.plane .cv{transform:translateZ(20px);box-shadow:0 9px 18px #06041099}
 }
@@ -155,4 +156,16 @@ header{backdrop-filter:none;background:#0b0812fa}
    display:block;position:absolute;pointer-events:none;animation:none;
    width:18.49711%;left:89.30636%;top:-14.04494%;
  }
+}
+
+@media(max-width:760px){
+ .book{perspective:none;gap:28px}
+ .book>.card:first-child{transform-origin:center bottom}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ .services .inc{position:relative;overflow:hidden;overflow-anchor:none}
+ .services .inc::details-content{transition:none}
+ .services .inc[open] li{animation:none}
+ .services .inc summary:after{transition:transform .35s ease}
+ .services .inc.closing summary:after{transform:none}
 }
