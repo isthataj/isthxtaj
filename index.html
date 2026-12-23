@@ -256,7 +256,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 #bf .btn, a.btn[href="#book"]{background:#39264d;border:1px solid #9676b4;color:#f6edff}#bf .btn:hover,a.btn[href="#book"]:hover{background:#513570}#bf #ok{background:#20172d;color:#f4effa}
 </style>
-<link rel="stylesheet" href="space.css?v=17">
+<link rel="stylesheet" href="space.css?v=18">
 <link rel="stylesheet" href="booking-motion.css?v=2">
 <style>
 #picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;min-width:0}
@@ -434,6 +434,7 @@ a[data-pick]{display:inline-block;font-size:14px}
     <div class="card"><h3>YouTube</h3><p>Check out mixing tutorials, track breakdowns, and music videos on his main channel.</p><div class="price"><a href="https://www.youtube.com/@isthxtaj" target="_blank" rel="noopener">Watch on YouTube &rarr;</a></div></div>
     <div class="card"><h3>Type Beats</h3><p>Hundreds of ready-made beats to choose from.</p><div class="price"><a href="https://www.youtube.com/@isthata.j." target="_blank" rel="noopener">Browse beats &rarr;</a></div><a class="price" href="#book" data-pick="Ready-Made Beat">Request a quote →</a></div>
   </div>
+  <div class="service-dots" role="group" aria-label="Choose a service card"></div>
   <p class="package-note">Build your package and request a private quote.</p>
 </div></section>
 
@@ -854,6 +855,50 @@ const starLevels=new Float32Array(32);
   for(const event of ['playing','pause','ended','emptied','error'])au.addEventListener(event,sync);
   pl.addEventListener('previewchange',sync);
   reduced.addEventListener('change',sync);
+})();
+// Let the browser handle swipes and momentum. Track the nearest snap point.
+(function serviceCarousel(){
+  const rail=document.querySelector('.services');
+  const nav=document.querySelector('.service-dots');
+  const cards=[...rail.children];
+  const mobile=matchMedia('(max-width:760px)');
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  let current=0,step=0;
+  function go(index){
+    rail.scrollTo({left:index*step,behavior:reduced.matches?'instant':'smooth'});
+  }
+  const dots=cards.map((card,i)=>{
+    const dot=document.createElement('button');
+    dot.type='button';
+    dot.setAttribute('aria-label','Show '+card.querySelector('h3').textContent+', '+(i+1)+' of '+cards.length);
+    dot.onclick=()=>go(i);
+    nav.append(dot);
+    return dot;
+  });
+  function select(index){
+    dots[current].removeAttribute('aria-current');
+    current=index;
+    dots[current].setAttribute('aria-current','true');
+  }
+  function resize(){
+    if(!mobile.matches){step=0;return}
+    step=cards[1].offsetLeft-cards[0].offsetLeft;
+    select(current);
+    rail.scrollLeft=current*step;
+  }
+  rail.addEventListener('scroll',()=>{
+    if(!step)return;
+    const index=Math.max(0,Math.min(cards.length-1,Math.round(rail.scrollLeft/step)));
+    if(index!==current)select(index);
+  },{passive:true});
+  nav.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();
+    const i=dots.indexOf(event.target)+(event.key==='ArrowRight'?1:-1);
+    if(dots[i]){dots[i].focus();go(i)}
+  });
+  resize();
+  addEventListener('resize',resize);
 })();
 // Keep the native disclosure open until the last closing frame.
 const disclosureMotion=matchMedia('(prefers-reduced-motion:no-preference)');

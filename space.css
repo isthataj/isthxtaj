@@ -162,3 +162,21 @@ header{backdrop-filter:none;background:#0b0812fa}
  .book{perspective:none;gap:28px}
  .book>.card:first-child{transform-origin:center bottom}
 }
+
+.service-dots{display:none}
+@media(max-width:760px){
+  #services .services{
+    margin:18px -20px 0;padding:20px 10vw;gap:14px;scroll-padding:0;
+    scrollbar-width:none;overscroll-behavior-x:contain;align-items:center;
+  }
+  .services::-webkit-scrollbar{display:none}
+  #services .services>.card{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
+  .service-dots{display:flex;justify-content:center;margin-top:-6px}
+  .service-dots button{display:grid;place-items:center;width:34px;height:44px;background:none;border:none;cursor:pointer}
+  .service-dots button::before{content:"";height:7px;width:7px;border-radius:10px;background:#907ba4}
+  .service-dots [aria-current]::before{width:23px;background:#dec3f7;box-shadow:0 0 12px #bd8fe77a}
+  .service-dots+.package-note{margin-top:18px}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+  .service-dots button::before{transition:width .22s ease,background .22s ease}
+}
