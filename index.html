@@ -271,6 +271,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 #picks label{cursor:pointer;display:flex;align-items:center;background:#150e20;border:1px solid var(--line);border-radius:12px;padding:12px 8px;font:600 15px var(--fb,sans-serif)}
 #picks input{width:auto;accent-color:#caa5ea}
 #picks label:has(:checked){background:#453059;border-color:#caa5ea;color:white}
+#beatRef{padding:14px;background:#22192e;border:1px solid var(--line);border-radius:14px}
+#beatHelp{font-size:14px;color:var(--m);margin-top:8px}
+#beatHelp a{color:var(--p2);text-decoration:underline;text-underline-offset:3px}
 a[data-pick]{display:inline-block;font-size:14px}
 @media(max-width:385px){#picks{grid-template-columns:1fr}}
 </style></head>
@@ -434,9 +437,9 @@ a[data-pick]{display:inline-block;font-size:14px}
   <div class="services">
     <div class="card"><h3>Studio Session</h3><p>Record with isthxtaj? running the session.</p><a class="price" href="#book" data-pick="Recording">Request a quote →</a></div>
     <div class="card"><h3>Mixing</h3><p>Send your stems through and get your record mixed.</p><a class="price" href="#book" data-pick="Mixing">Request a quote →</a></div>
-    <div class="card"><h3>Production</h3><p>A custom beat tailored to your liking. Work with isthxtaj? on bringing your vision to life.</p><a class="price" href="#book" data-pick="Custom beat">Request a quote →</a><details class="inc" name="services"><summary>What&rsquo;s included</summary><ol><li>Ideas / brainstorming</li><li>Beat production</li><li>Recording / tracking</li><li>Mix &amp; master</li></ol></details></div>
+    <div class="card"><h3>Production</h3><p>A custom beat tailored to your liking. Work with isthxtaj? on bringing your vision to life.</p><a class="price" href="#book" data-pick="Custom Beat">Request a quote →</a><details class="inc" name="services"><summary>What&rsquo;s included</summary><ol><li>Ideas / brainstorming</li><li>Beat production</li><li>Recording / tracking</li><li>Mix &amp; master</li></ol></details></div>
     <div class="card"><h3>YouTube</h3><p>Check out mixing tutorials, track breakdowns, and music videos on his main channel.</p><div class="price"><a href="https://www.youtube.com/@isthxtaj" target="_blank" rel="noopener">Watch on YouTube &rarr;</a></div></div>
-    <div class="card"><h3>Type Beats</h3><p>Hundreds of ready-made beats to choose from.</p><div class="price"><a href="https://www.youtube.com/@isthata.j." target="_blank" rel="noopener">Browse beats &rarr;</a></div></div>
+    <div class="card"><h3>Type Beats</h3><p>Hundreds of ready-made beats to choose from.</p><div class="price"><a href="https://www.youtube.com/@isthata.j." target="_blank" rel="noopener">Browse beats &rarr;</a></div><a class="price" href="#book" data-pick="Ready-Made Beat">Request a quote →</a></div>
   </div>
   <p class="package-note">Build your package and request a private quote.</p>
 </div></section>
@@ -471,8 +474,14 @@ a[data-pick]{display:inline-block;font-size:14px}
     <div class="card">
       <form id="bf">
         <fieldset id="picks"><legend>Services · Select all that apply</legend>
-        <label><input type="checkbox" value="Recording">Recording</label><label><input type="checkbox" value="Mixing">Mixing</label><label><input type="checkbox" value="Mastering">Mastering</label><label><input type="checkbox" value="Custom beat">Custom beat</label><label><input type="checkbox" value="Beat license">Beat license</label>
+        <label><input type="checkbox" value="Recording">Recording</label><label><input type="checkbox" value="Mixing">Mixing</label><label><input type="checkbox" value="Mastering">Mastering</label><label><input type="checkbox" value="Custom Beat">Custom Beat</label><label><input type="checkbox" value="Ready-Made Beat">Ready-Made Beat</label>
         </fieldset>
+        <div id="beatRef" class="hide">
+          <label data-booking-label="Beat reference">Which beat? (optional)
+            <input type="text" maxlength="500" placeholder="Paste a link or enter a title" aria-describedby="beatHelp">
+          </label>
+          <p id="beatHelp">Share a link from my <a href="https://www.youtube.com/@isthata.j." target="_blank" rel="noopener">Type Beats channel</a> or <a href="https://soundcloud.com/isthatreallyaj" target="_blank" rel="noopener">SoundCloud</a>. For a demo or unreleased beat, paste a private link or describe where you heard it.</p>
+        </div>
         <label>Songs<input type="number" min="1" max="100" required value="1"></label>
         <label id="mixk" class="hide">Mix<select id="mkind"><option>Two track (instrumental + vocals)</option><option>Stems (full track mix)</option><option>Help me decide</option></select></label>
         <label id="mixw" class="hide">Studio or remote<select id="mtype"><option value="deadline">Remote · delivery by a deadline</option><option value="person">In person</option></select></label>
@@ -557,6 +566,7 @@ document.getElementById('bf').addEventListener('input',()=>{document.getElementB
     if(ln.selectedOptions[0].disabled)ln.value='1'}
   function mode(){const items=[...st.querySelectorAll(':checked')].map(i=>i.value);
     st.querySelector('input').setCustomValidity(items.length?'':'Choose at least one service.');
+    $('beatRef').classList.toggle('hide',!items.includes('Ready-Made Beat'));
     const mix=items.includes('Mixing'), studio=items.includes('Recording'),dead=!studio&&mt.value==='deadline';
     $('mixw').classList.toggle('hide',studio);$('mixk').classList.toggle('hide',!mix);$('sched').classList.toggle('hide',dead);$('lenw').classList.toggle('hide',dead);$('dlw').classList.toggle('hide',!dead);
     sd.required=tm.required=!dead;dl.required=dead}
