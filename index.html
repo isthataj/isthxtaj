@@ -256,7 +256,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 #bf .btn, a.btn[href="#book"]{background:#39264d;border:1px solid #9676b4;color:#f6edff}#bf .btn:hover,a.btn[href="#book"]:hover{background:#513570}#bf #ok{background:#20172d;color:#f4effa}
 </style>
-<link rel="stylesheet" href="space.css?v=18">
+<link rel="stylesheet" href="space.css?v=19">
 <link rel="stylesheet" href="booking-motion.css?v=2">
 <style>
 #picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;min-width:0}
@@ -856,49 +856,83 @@ const starLevels=new Float32Array(32);
   pl.addEventListener('previewchange',sync);
   reduced.addEventListener('change',sync);
 })();
-// Let the browser handle swipes and momentum. Track the nearest snap point.
+// Keep an unwrapped turn count so crossing zero always takes one step.
 (function serviceCarousel(){
   const rail=document.querySelector('.services');
   const nav=document.querySelector('.service-dots');
-  const cards=[...rail.children];
+  const cards=[...rail.children], count=cards.length;
   const mobile=matchMedia('(max-width:760px)');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-  let current=0,step=0;
-  function go(index){
-    rail.scrollTo({left:index*step,behavior:reduced.matches?'instant':'smooth'});
+  const wrap=n=>((n%count)+count)%count;
+  let turn=0,drag=null,blockClick=false;
+  function rotate(position){
+    rail.style.setProperty('--turn',(-360*position/count)+'deg');
+  }
+  function show(next){
+    turn=next;
+    rotate(turn);
+    cards.forEach((card,i)=>{
+      const active=i===wrap(turn);
+      card.inert=mobile.matches&&!active;
+      dots[i].setAttribute('aria-current',String(active));
+    });
   }
   const dots=cards.map((card,i)=>{
+    card.style.setProperty('--angle',(360*i/count)+'deg');
     const dot=document.createElement('button');
     dot.type='button';
-    dot.setAttribute('aria-label','Show '+card.querySelector('h3').textContent+', '+(i+1)+' of '+cards.length);
-    dot.onclick=()=>go(i);
+    dot.setAttribute('aria-label','Show '+card.querySelector('h3').textContent+', '+(i+1)+' of '+count);
+    dot.onclick=()=>{
+      const distance=wrap(i-turn);
+      show(turn+(distance>count/2?distance-count:distance));
+    };
     nav.append(dot);
     return dot;
   });
-  function select(index){
-    dots[current].removeAttribute('aria-current');
-    current=index;
-    dots[current].setAttribute('aria-current','true');
+  function configure(){
+    drag=null;
+    rail.classList.remove('dragging');
+    rail.classList.toggle('ring',mobile.matches);
+    show(turn);
   }
-  function resize(){
-    if(!mobile.matches){step=0;return}
-    step=cards[1].offsetLeft-cards[0].offsetLeft;
-    select(current);
-    rail.scrollLeft=current*step;
-  }
-  rail.addEventListener('scroll',()=>{
-    if(!step)return;
-    const index=Math.max(0,Math.min(cards.length-1,Math.round(rail.scrollLeft/step)));
-    if(index!==current)select(index);
-  },{passive:true});
-  nav.addEventListener('keydown',event=>{
-    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
-    event.preventDefault();
-    const i=dots.indexOf(event.target)+(event.key==='ArrowRight'?1:-1);
-    if(dots[i]){dots[i].focus();go(i)}
+  configure();
+  mobile.addEventListener('change',configure);
+  rail.addEventListener('pointerdown',e=>{
+    blockClick=false;
+    if(!mobile.matches||!e.isPrimary||e.button!==0)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,width:rail.clientWidth,dx:0};
   });
-  resize();
-  addEventListener('resize',resize);
+  rail.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!blockClick){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+      if(Math.abs(dy)>Math.abs(dx)){drag=null;return}
+      blockClick=true;
+      rail.setPointerCapture(e.pointerId);
+      rail.classList.add('dragging');
+    }
+    drag.dx=dx;
+    if(!reduced.matches)rotate(turn-Math.max(-1,Math.min(1,dx/(drag.width*.72))));
+  });
+  function finish(e){
+    if(e.type==='lostpointercapture'&&e.target!==rail)return;
+    if(!drag||drag.id!==e.pointerId)return;
+    const advance=e.type==='pointerup'&&Math.abs(drag.dx)>Math.min(50,drag.width*.1);
+    rail.classList.remove('dragging');
+    show(turn-(advance?Math.sign(drag.dx):0));
+    drag=null;
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])rail.addEventListener(type,finish);
+  rail.addEventListener('click',e=>{
+    if(blockClick&&e.detail){e.preventDefault();e.stopPropagation()}
+  },true);
+  nav.addEventListener('keydown',e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    show(turn+(e.key==='ArrowRight'?1:-1));
+    dots[wrap(turn)].focus();
+  });
 })();
 // Keep the native disclosure open until the last closing frame.
 const disclosureMotion=matchMedia('(prefers-reduced-motion:no-preference)');
@@ -961,6 +995,7 @@ for(const panel of document.querySelectorAll('.services .inc')){
     let easing=Math.abs(scroll-scrollY)>.3||Math.abs(tx-x)+Math.abs(ty-y)>.002;
     const offsets=rails.map(el=>el.scrollLeft);
     for(const el of visible){
+      if(el.parentElement.classList.contains("ring"))continue;
       const state=states.get(el),{i,cx,cy,height,rail}=state,hero=i===0;
       const progress=clamp((cy-center)/(h*.54+height*.22));
       const distance=Math.max(0,Math.abs(progress)-.24)/.76;
