@@ -144,21 +144,14 @@ h2{font-size:clamp(28px,4.6vw,44px);letter-spacing:-.02em;font-weight:800;line-h
 .inc summary::-webkit-details-marker{display:none}
 .inc summary:after{content:"+";font-size:18px;line-height:1}
 .inc[open] summary:after{transform:rotate(135deg)}
-@keyframes revealStep{
-  from{opacity:0;transform:translate(-6px,6px)}
-  to{opacity:1;transform:none}
-}
+.inc{overflow:hidden;overflow-anchor:none}
+.inc.closing summary:after{transform:none}
+.inc summary{touch-action:manipulation}
 @media(prefers-reduced-motion:no-preference){
-  .inc summary:after{transition:transform .32s cubic-bezier(.2,.8,.3,1.4)}
-  .inc[open] li{animation:revealStep .3s ease-out backwards}
-  .inc li:nth-child(2){animation-delay:55ms}
-  .inc li:nth-child(3){animation-delay:110ms}
-  .inc li:nth-child(4){animation-delay:165ms}
-  @supports (interpolate-size:allow-keywords){
-    .inc{interpolate-size:allow-keywords}
-    .inc::details-content{height:0;overflow:clip;transition:height .36s cubic-bezier(.22,.8,.3,1),content-visibility .36s allow-discrete}
-    .inc[open]::details-content{height:auto}
-  }
+  .inc summary:after{transition:transform .3s ease}
+  .inc ol{transition:opacity .2s ease,transform .28s ease}
+  .inc.closing ol{opacity:0;transform:translateY(-4px)}
+  @starting-style{.inc[open] ol{opacity:0;transform:translateY(-4px)}}
 }
 .inc ol{margin:8px 0 0 18px;color:var(--m);display:grid;gap:4px}
 .price{margin-top:14px;font-weight:700;color:var(--p2);font-size:14px}
@@ -263,8 +256,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 #bf .btn, a.btn[href="#book"]{background:#39264d;border:1px solid #9676b4;color:#f6edff}#bf .btn:hover,a.btn[href="#book"]:hover{background:#513570}#bf #ok{background:#20172d;color:#f4effa}
 </style>
-<link rel="stylesheet" href="space.css?v=16">
-<link rel="stylesheet" href="booking-motion.css">
+<link rel="stylesheet" href="space.css?v=17">
+<link rel="stylesheet" href="booking-motion.css?v=2">
 <style>
 #picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;min-width:0}
 #picks legend{margin-bottom:10px}
@@ -494,7 +487,9 @@ a[data-pick]{display:inline-block;font-size:14px}
         <div class="cf-turnstile" data-theme="dark" data-size="flexible" data-action="booking" data-sitekey="0x4AAAAAAGzVj55MomgWdAEx"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><button class="btn" type="submit">Request a Quote</button>
         <div class="ok" id="ok" role="status" tabindex="-1">
           <div class="milestone requested" aria-hidden="true"><div class="medallion"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path class="flight" d="M7 21 40 7 27 41l-6-15-14-5Zm14 5L40 7"/></svg></div></div>
-          </div>
+          <strong>Request sent</strong>
+          <div class="request-message"></div>
+        </div>
       </form>
     </div>
   </div>
@@ -535,7 +530,13 @@ bookingForm.addEventListener('submit',async e=>{
     lastBooking=JSON.stringify(booking);
     requestId=crypto.randomUUID();
   }
-  const show=message=>{notice.textContent=message;notice.style.display='block';notice.focus()};
+  const show=(message,sent=false)=>{
+    notice.classList.toggle('sent',sent);
+    notice.querySelector('.request-message').textContent=message;
+    notice.style.display='block';
+    notice.focus({preventScroll:true});
+    notice.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  };
   const token=f.querySelector('[name="cf-turnstile-response"]')?.value;
   if(!token){show('Please complete the security check. If it doesn’t load, email isthxtaj@gmail.com.');return;}
   button.disabled=true;button.textContent='Sending…';
@@ -543,8 +544,9 @@ bookingForm.addEventListener('submit',async e=>{
     const r=await fetch('https://isthxtaj-booking.isthxtaj.workers.dev',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...booking,token,id:requestId}),signal:AbortSignal.timeout(26000)});
     if(!r.ok)throw Error();
     const {receipt}=await r.json();
-    show('Request submitted. Your booking is pending approval. No payment is due yet. Once approved, you can pay a deposit or the full amount.'+(receipt?'':' Your email receipt could not be confirmed. Please do not resubmit.'));
     f.reset();document.getElementById('picks').dispatchEvent(new Event('change'));document.getElementById('sdate').dispatchEvent(new Event('change'));
+    show('I’ll review your request and email you a private quote if approved. No payment is due yet.'+
+      (receipt?'':' I couldn’t confirm email delivery, but I received your request. Please don’t resubmit.'),true);
   }catch{
     show('We couldn’t confirm your request. Please retry or email isthxtaj@gmail.com directly.');
   }finally{window.turnstile?.reset();button.disabled=false;button.textContent='Request a Quote'}
@@ -853,30 +855,31 @@ const starLevels=new Float32Array(32);
   pl.addEventListener('previewchange',sync);
   reduced.addEventListener('change',sync);
 })();
-// Animate the measured disclosure on mobile, including browsers without auto-height transitions.
-const mobileDisclosure=matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)');
+// Keep the native disclosure open until the last closing frame.
+const disclosureMotion=matchMedia('(prefers-reduced-motion:no-preference)');
 for(const panel of document.querySelectorAll('.services .inc')){
   const summary=panel.querySelector('summary');
   let motion;
   summary.addEventListener('click',event=>{
-    if(!mobileDisclosure.matches||!panel.animate)return;
+    if(!motion&&(!disclosureMotion.matches||!panel.animate))return;
     event.preventDefault();
     if(motion){
-      motion.reverse();
       panel.classList.toggle('closing');
+      motion.reverse();
       return;
     }
     const opening=!panel.open;
-    const short=summary.offsetTop+summary.offsetHeight+panel.clientTop;
     panel.open=true;
-    const full=panel.offsetHeight;
+    const collapsed=summary.offsetHeight+parseFloat(getComputedStyle(panel).paddingTop)+panel.clientTop;
+    const frames=[{height:collapsed+'px'},{height:panel.offsetHeight+'px'}];
     panel.classList.toggle('closing',!opening);
-    const heights=[{height:short+'px'},{height:full+'px'}];
-    motion=panel.animate(opening?heights:heights.reverse(),
-      {duration:400,easing:'cubic-bezier(.32,0,.2,1)'});
+    motion=panel.animate(opening?frames:frames.reverse(),{
+      duration:320,easing:'cubic-bezier(.28,0,.2,1)',fill:'both'
+    });
     motion.onfinish=()=>{
       panel.open=!panel.classList.contains('closing');
       panel.classList.remove('closing');
+      motion.cancel();
       motion=null;
     };
   });

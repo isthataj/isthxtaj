@@ -30,3 +30,11 @@
 @keyframes echoRing{0%{opacity:0;transform:scale(.75)}55%{opacity:1;transform:scale(1.18)}100%{transform:none}}
 @keyframes scatterMarks{0%{opacity:0;transform:translate(calc(var(--dx)*.4),calc(var(--dy)*.4)) scale(.3)}35%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--turn))}}
 @keyframes showTitle{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+#ok:not(.sent) .requested,#ok:not(.sent) strong{display:none}
+#bf #ok.sent{background:linear-gradient(145deg,#372549,#20172d);border-color:#bd99df;padding:8px 18px 22px}
+#ok.sent strong{display:block;font-size:1.45rem;letter-spacing:-.03em;margin-bottom:6px}
+#ok.sent .request-message{max-width:42ch;margin:auto;line-height:1.5;color:#e5d8ef}
+@media (prefers-reduced-motion:no-preference){
+  #ok.sent{animation:showTitle .3s ease-out both}
+}
