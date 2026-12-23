@@ -55,12 +55,14 @@ function render(b){
  }
  if(b.state==='Confirmed'){add('p',b.paid===b.total?'Paid in full · $'+b.total:'Paid $'+b.paid+' · Balance $'+(b.total-b.paid).toFixed(2));return}
  if(b.state==='Declined')return;
- const total=field('Estimated total including session time ($)','number',b.total||'');total.min=50;total.step='.01';
+ const total=field('Your total ($)','number',b.total||'');total.min=50;total.step='.01';
+ const note=b.privateQuotes?field('Private note for the client (optional)','text',b.note||''):null;
+ if(note)note.maxLength=500;
  add('small','Check availability and pricing before sending. Clients can pay a minimum $50 deposit or the full amount.');
- if(b.state!=='Proposed'&&b.state!=='Change requested')button('Approve & send payment link',()=>{if(confirm('Approve the displayed date for $'+total.value+' and email the payment link?'))run('approve',{total:+total.value})});
+ if(b.state!=='Proposed'&&b.state!=='Change requested')button(b.privateQuotes?'Approve & send private quote':'Approve & send payment link',()=>{if(confirm('Approve the displayed date for $'+total.value+' and email the client?'))run('approve',{total:+total.value,note:note?.value})});
  add('h2','Offer another date');const date=field('New date','date'),time=b.time?field('Start time · New York','time'):null;
  if(time)time.step=1800;
- button('Send reschedule offer',()=>{if(confirm('Send this proposed date and price to the client?'))run('propose',{date:date.value,time:time?.value,total:+total.value})},'light');
+ button('Send reschedule offer',()=>{if(confirm('Send this proposed date and price to the client?'))run('propose',{date:date.value,time:time?.value,total:+total.value,note:note?.value})},'light');
  button('Decline request',()=>{if(confirm('Decline this request and notify the client?'))run('deny')},'deny');
 }
 if(!ref)add('p','Open the private link in your booking email.');

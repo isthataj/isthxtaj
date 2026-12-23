@@ -42,5 +42,12 @@
     "heading": "Booking confirmed",
     "body": "Just locked us in and applied your deposit to the total. Looking forward to making some good music 🤙🏽\n\nMuch love 🙏🏽,\n\n- aj",
     "button": "Add to Calendar"
+  },
+  "privateQuote": {
+    "subject": "Your quote is ready",
+    "heading": "Your quote is ready",
+    "body": "Yo yo, just approved your request and we’re good to go. Hit the link below to see your total and choose how you want to pay.\n\nMuch love 🙏🏽,\n– aj",
+    "button": "View my private quote",
+    "footer": "Keep this link private. It expires in seven days."
   }
 }

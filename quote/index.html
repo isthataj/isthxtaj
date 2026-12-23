@@ -1,0 +1,83 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><base href="/"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>isthxtaj? • Private quotes</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Familjen+Grotesk:wght@400;600;700&display=swap" rel=stylesheet>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090610;color:#faf6ff;font:17px/1.45 "Familjen Grotesk",Arial,sans-serif;color-scheme:dark}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at top,#39234c,transparent 74%)}
+header,main{width:min(94%,570px);margin:auto}header{text-align:center;padding:20px 0}i{display:block;width:134px;height:70px;background:#c8a7e2;mask:url(signature-mask.svg) center/contain no-repeat;margin:auto}
+small,legend{color:#caa9eb;font:bold 11px monospace;letter-spacing:.13em;text-transform:uppercase}
+nav,.grid,.row{display:flex;gap:10px;align-items:center;justify-content:space-between}nav{margin-top:16px;gap:3px;background:#100b19e8;padding:5px;border-radius:22px;border:1px solid #463457}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #58436c;background:#100b19;padding:11px;border-radius:12px;min-width:0;width:100%}
+button{cursor:pointer;background:#c5a2e1;color:#1c1027;font-weight:bold;margin-top:20px;border-radius:30px;padding:14px}
+button:hover{filter:brightness(1.15)}nav button{font-size:14px;background:transparent;color:#c5b6d3;padding:8px 2px;margin:0;border:none}nav .on{background:#493262;color:white}
+article{background:linear-gradient(135deg,#2e203cf7,#120e1bfa);border:1px solid #654c79;border-radius:26px;box-shadow:0 5px #281c36,0 23px 44px #0006;padding:clamp(20px,5vw,36px);margin-bottom:60px}
+h1,.price{font:clamp(30px,6vw,39px)/1.1 Righteous,sans-serif;margin:9px 0 14px}
+p{color:#ded2e9;margin:10px 0 18px}.grid{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+label{display:block;font-size:15px;color:#e5d9f1;margin-top:12px}input,select,textarea{display:block;margin-top:5px}
+.pick{display:flex;align-items:center;gap:10px;background:#130e1d;border:1px solid #523d66;padding:14px 11px;border-radius:15px;font-weight:bold;margin:0;cursor:pointer}
+.pick:has(:checked){background:#46305d;border-color:#d7b3f6;color:white}
+.pick input{width:17px;height:17px;margin:0;accent-color:#cfa7f4;flex:none}
+.row{border-top:1px solid #ffffff21;padding:13px 0;gap:18px}.row strong{text-align:right}b{color:#dab9f5}
+#choices label{margin:9px 0}#choices strong{margin-left:auto}footer{text-align:center;font-size:13px;color:#c5b5d3;margin-top:15px}
+[hidden]{display:none!important} @media(prefers-reduced-motion:no-preference){article:not([hidden]){animation:lift .35s ease-out}@keyframes lift{from{opacity:0;transform:translateY(9px)}}}
+.letter{display:grid}
+.letter p{grid-area:1/1;white-space:pre-wrap;overflow-wrap:anywhere}
+.letter.typing #copy{opacity:0}
+.typing #typed:after{content:"";border-right:2px solid #debafa}
+</style>
+<canvas id=sky></canvas>
+<header><a href="/" aria-label="isthxtaj? home"><i></i></a><small>Private quote</small></header>
+<main><article id="loading"><h1>Opening your quote…</h1></article>
+<article hidden><h1 id=title></h1><div class=summary></div><p id=message></p>
+<div class=row>Total<strong class=price id=amount></strong></div>
+<div id=choices><label class=pick id=partial><input type=radio name=pay checked>Deposit<strong>$50</strong></label><label class=pick><input type=radio name=pay id=full>Pay in full<strong id=all></strong></label></div>
+<div class=row>Remaining after payment<b id=balance></b></div>
+<button disabled id=checkout></button><footer id=hint>AJ will confirm your booking by email after verifying payment.</footer></article></main>
+<script>
+const starLevels=new Float32Array(32), $=s=>document.querySelector(s)
+const [ref,token]=location.hash.slice(1).split('/')
+const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100)
+async function call(choice){
+ if(!ref||!token)throw Error()
+ const res=await fetch('https://isthxtaj-booking.isthxtaj.workers.dev/quote',{
+  method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+  body:JSON.stringify({ref,token,choice}),signal:AbortSignal.timeout(20000)})
+ const data=await res.json()
+ if(!res.ok||data.error)throw Error()
+ return data
+}
+async function openQuote(){
+ try{
+ const q=await call()
+ if(!Number.isInteger(q.cents)||q.cents<5000)throw Error()
+ $('#loading').hidden=true
+ $('article:nth-child(2)').hidden=false
+ $('#title').textContent=q.artist+'’s project'
+ $('.summary').textContent=[q.type,q.mix,q.songs&&q.songs+' song(s)',q.date,q.time&&q.time+' ET',q.hours].filter(Boolean).join(' · ')
+ $('#message').textContent=q.note
+ $('#all').textContent=$('#amount').textContent=money(q.cents)
+ $('#partial').hidden=q.cents===5000
+ $('#full').checked=q.cents===5000
+ const pay=$('#checkout')
+ function update(){
+  const due=$('#full').checked?q.cents:5000
+  $('#balance').textContent=money(q.cents-due)
+  pay.textContent='Continue to Stripe · '+money(due)+' →'
+ }
+ $('#choices').onchange=update
+ update();pay.disabled=false
+ pay.onclick=async()=>{
+   pay.disabled=true;$('#choices').inert=true;pay.textContent='Opening Stripe…'
+   try{
+     const {url}=await call($('#full').checked?'full':'deposit')
+     if(new URL(url).origin!=='https://checkout.stripe.com')throw Error()
+     location.assign(url)
+   }catch{
+     $('#hint').textContent='Checkout unavailable. If you already paid, please wait for your confirmation. Otherwise, contact AJ.'
+     pay.disabled=false;$('#choices').inert=false;update()
+   }
+ }
+ }catch{$('#loading').innerHTML='<h1>Quote unavailable</h1><p>This quote may be expired or already paid. <a href="mailto:isthxtaj@gmail.com" style="color:#ddbcff">Contact AJ</a> for help.</p>'}
+}
+openQuote()
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+</script><script src="sky-loader.js?v=7"></script></html>
