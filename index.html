@@ -256,7 +256,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 }
 #bf .btn, a.btn[href="#book"]{background:#39264d;border:1px solid #9676b4;color:#f6edff}#bf .btn:hover,a.btn[href="#book"]:hover{background:#513570}#bf #ok{background:#20172d;color:#f4effa}
 </style>
-<link rel="stylesheet" href="space.css?v=19">
+<link rel="stylesheet" href="space.css?v=20">
 <link rel="stylesheet" href="booking-motion.css?v=2">
 <style>
 #picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;border:0;min-width:0}
@@ -410,7 +410,7 @@ a[data-pick]{display:inline-block;font-size:14px}
     <div><div class="eyebrow">Spotlight</div><h3>bubbles</h3><p class="lead">Tap to listen</p><div class="actions" style="justify-content:flex-start;margin-top:18px"><a class="btn sm" href="https://soundcloud.com/isthatreallyaj/bubbles" target="_blank" rel="noopener">Open on SoundCloud &#8599;</a><a class="btn sm ghost" href="https://www.soundcloud.com/isthatreallyaj" target="_blank" rel="noopener">Follow</a></div></div>
   </div>
   <div class="eyebrow" style="margin-top:44px">More from Spotlight</div>
-  <div class="tiles" data-list="sc" data-skip="1"></div>
+  <div class="tiles" data-list="sc" data-skip="0"></div>
   <a class="scall" href="https://soundcloud.com/isthatreallyaj/tracks" target="_blank" rel="noopener"><span><b>Hear everything on SoundCloud</b></span><span class="arr">&rarr;</span></a>
 </div></section>
 
@@ -857,9 +857,7 @@ const starLevels=new Float32Array(32);
   reduced.addEventListener('change',sync);
 })();
 // Keep an unwrapped turn count so crossing zero always takes one step.
-(function serviceCarousel(){
-  const rail=document.querySelector('.services');
-  const nav=document.querySelector('.service-dots');
+function setupRing(rail,nav,onSelect){
   const cards=[...rail.children], count=cards.length;
   const mobile=matchMedia('(max-width:760px)');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -870,6 +868,7 @@ const starLevels=new Float32Array(32);
   }
   function show(next){
     turn=next;
+    onSelect?.(wrap(turn));
     rotate(turn);
     cards.forEach((card,i)=>{
       const active=i===wrap(turn);
@@ -881,7 +880,7 @@ const starLevels=new Float32Array(32);
     card.style.setProperty('--angle',(360*i/count)+'deg');
     const dot=document.createElement('button');
     dot.type='button';
-    dot.setAttribute('aria-label','Show '+card.querySelector('h3').textContent+', '+(i+1)+' of '+count);
+    dot.setAttribute('aria-label','Show '+card.querySelector('h3,b').textContent+', '+(i+1)+' of '+count);
     dot.onclick=()=>{
       const distance=wrap(i-turn);
       show(turn+(distance>count/2?distance-count:distance));
@@ -933,7 +932,27 @@ const starLevels=new Float32Array(32);
     show(turn+(e.key==='ArrowRight'?1:-1));
     dots[wrap(turn)].focus();
   });
-})();
+}
+setupRing(document.querySelector('.services'),document.querySelector('.service-dots'));
+if(pins.isConnected){
+  const nav=document.createElement('div');
+  nav.className='service-dots';
+  nav.setAttribute('role','group');
+  nav.setAttribute('aria-label','Choose a Spotlight preview');
+  pins.after(nav);
+  const actions=document.querySelector('#soundcloud .actions').cloneNode(true);
+  actions.classList.add('spotlight-actions');
+  nav.after(actions);
+  pins.previousElementSibling.classList.add('more-spotlight');
+  const label=document.createElement('div');
+  label.className='eyebrow mobile-spotlight';
+  label.textContent='Spotlight';
+  pins.before(label);
+  document.querySelector('#soundcloud').classList.add('has-ring');
+  setupRing(pins,nav,i=>{
+    actions.querySelector('a').href=DB[LISTS.sc[i]].url;
+  });
+}
 // Keep the native disclosure open until the last closing frame.
 const disclosureMotion=matchMedia('(prefers-reduced-motion:no-preference)');
 for(const panel of document.querySelectorAll('.services .inc')){

@@ -165,19 +165,19 @@ header{backdrop-filter:none;background:#0b0812fa}
 
 .service-dots{display:none}
 @media(max-width:760px){
-  #services .services.ring{
+  #services .services.ring,#soundcloud .tiles.ring{
     display:grid;grid-template-columns:76%;justify-content:center;align-items:center;
     margin:18px -20px 0;padding:24px 0 32px;overflow:clip;perspective:300vw;
     touch-action:pan-y pinch-zoom;user-select:none;scroll-snap-type:none;
     --radius:57vw;--turn:0deg
   }
-  .services.ring>.card{
+  .ring>:is(.card,.tile){
     grid-area:1/1;min-width:0;backface-visibility:hidden;transform-style:flat;
     transform:translateZ(calc(-1 * var(--radius))) rotateY(calc(var(--angle) + var(--turn))) translateZ(var(--radius))!important;
   }
-  .services.ring>.card[inert]{opacity:.58;pointer-events:none}
+  .ring>:is(.card,.tile)[inert]{opacity:.58;pointer-events:none}
   @media(prefers-reduced-motion:no-preference){
-    .services.ring:not(.dragging)>.card{transition:transform .46s cubic-bezier(.22,.75,.25,1),opacity .32s}
+    .ring:not(.dragging)>:is(.card,.tile){transition:transform .46s cubic-bezier(.22,.75,.25,1),opacity .32s}
   }
   .service-dots{display:flex;justify-content:center;margin-top:-6px}
   .service-dots button{display:grid;place-items:center;width:34px;height:44px;background:none;border:none;cursor:pointer}
@@ -187,4 +187,15 @@ header{backdrop-filter:none;background:#0b0812fa}
 }
 @media(max-width:760px) and (prefers-reduced-motion:no-preference){
   .service-dots button::before{transition:width .22s ease,background .22s ease}
+}
+
+#soundcloud .tiles:not(.ring)>.tile:first-child,
+#soundcloud .spotlight-actions,#soundcloud .mobile-spotlight{display:none}
+@media(max-width:760px){
+  #soundcloud.has-ring .tut,#soundcloud .more-spotlight{display:none}
+  #soundcloud .mobile-spotlight{display:block;margin-top:28px}
+  #soundcloud .spotlight-actions{display:flex;justify-content:center!important;margin:8px auto 24px!important}
+  #soundcloud .tiles.ring{grid-auto-flow:row;margin-top:0}
+  .tiles.ring .tile img{-webkit-user-drag:none;pointer-events:none}
+  .tiles.ring .tile .cv{transform:none}
 }
