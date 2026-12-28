@@ -37,7 +37,17 @@ def video_label(title):
 
 
 def youtube():
-    page = get(YT)
+    # YouTube sometimes serves an empty Videos tab with HTTP 200.
+    for attempt in range(3):
+        try:
+            return channel_video(get(YT))
+        except (ValueError, KeyError, IndexError):
+            if attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
+
+
+def channel_video(page):
     cid = re.search(r'"externalId":"(UC[\w-]{22})"|channel/(UC[\w-]{22})/videos|channel_id=(UC[\w-]{22})', page)
     if cid:
         channel = next(v for v in cid.groups() if v)
@@ -49,11 +59,15 @@ def youtube():
         except (OSError, ValueError, ElementTree.ParseError, AttributeError) as exc:
             print('Using channel videos instead of Atom:',exc)
     # The channel Videos tab is newest-first.
-    match = re.search(r'"videoRenderer"\s*:\s*\{',page)
-    if not match:
-        raise ValueError('YouTube returned no channel videos')
-    video = json.JSONDecoder().raw_decode(page[match.end()-1:])[0]
-    return video['videoId'], ''.join(r['text'] for r in video['title']['runs'])
+    for match in re.finditer(r'"(videoRenderer|lockupViewModel)"\s*:\s*\{', page):
+        video = json.JSONDecoder().raw_decode(page[match.end()-1:])[0]
+        if match[1] == 'videoRenderer':
+            return video['videoId'], ''.join(r['text'] for r in video['title']['runs'])
+        if video.get('contentType') == 'LOCKUP_CONTENT_TYPE_VIDEO':
+            title = video['metadata']['lockupMetadataViewModel']['title']['content']
+            return video['contentId'], title
+    raise ValueError('YouTube returned no channel videos')
+
 
 def lookup(ids):
     url = 'https://itunes.apple.com/lookup?id='+ids+'&country=us'
