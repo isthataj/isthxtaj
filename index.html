@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.mzstatic.com https://*.sndcdn.com; worker-src 'self'; connect-src 'self' https://isthxtaj-booking.isthxtaj.workers.dev https://itunes.apple.com https://*.sndcdn.com https://challenges.cloudflare.com; media-src 'self' https://*.itunes.apple.com https://*.mzstatic.com; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://w.soundcloud.com; frame-src https://challenges.cloudflare.com https://w.soundcloud.com https://www.youtube-nocookie.com; upgrade-insecure-requests">
+
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
 // Reset only on refresh, preserving incoming section links and back/forward navigation.
@@ -24,9 +27,7 @@ if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
 <meta property="og:description" content="Production, mixing and type beats. Book a studio session.">
 <meta property="og:url" content="https://isthxtaj.com/">
 <link rel="icon" href="/favicon.png?v=2" sizes="192x192" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Familjen+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/local.css">
 <style>
 :root{color-scheme:dark;--fd:"Righteous","Familjen Grotesk",sans-serif;--fm:"Space Mono",ui-monospace,monospace;--bg:#0b0910;--bg2:#141019;--card:#1a1522;--line:rgba(255,255,255,.08);--p:#a084b7;--p2:#cbb8dc;--t:#f4f1fa;--m:#a59fb3}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -269,6 +270,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 #beatHelp a{color:var(--p2);text-decoration:underline;text-underline-offset:3px}
 a[data-pick]{display:inline-block;font-size:14px}
 @media(max-width:385px){#picks{grid-template-columns:1fr}}
+</style><style>
+.videoGate,#scConsent{background:radial-gradient(ellipse at top,#382549,#161120);color:#f7efff;text-align:center}
+.videoGate{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;padding:12px}
+.videoGate small{max-width:40ch;line-height:1.4}
+.videoGate a,#scConsent a,#mediaReset{text-decoration:underline;color:#e5ceff}
+#scConsent{margin:auto;padding:24px;width:min(90%,420px);border:1px solid var(--p);border-radius:18px}
+#scConsent p{margin:14px 0}
+#scConsent::backdrop{background:#090611cf}
+#scConsent .actions{justify-content:center;gap:10px}
+#mediaReset{background:none;border:none;font:inherit;cursor:pointer}
 </style></head>
 <body>
 <script>document.addEventListener("error",e=>{const img=e.target;if(img instanceof HTMLImageElement && img.matches("#art,.tr img,.pc img") && !img.classList.contains("art-fallback") && !img.src.endsWith("/qm.svg")){img.classList.add("art-fallback");img.src="qm.svg"}},true)</script>
@@ -442,7 +453,7 @@ a[data-pick]{display:inline-block;font-size:14px}
   <div class="eyebrow">Watch</div>
   <h2>On YouTube</h2>
   <div class="tut">
-    <div class="vid"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/2B8_poNbEis" title="flipping a sample inside out" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+    <div class="vid"><div class="videoGate"><button class="btn" id="loadVideo" type="button">▶ Load YouTube video</button><small>YouTube may use cookies and receive device data. <a href="/privacy/#media">Learn more</a></small></div><template id="videoTemplate"><iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/2B8_poNbEis" title="flipping a sample inside out" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></template></div>
     <div><div class="eyebrow">Latest upload</div><h3>flipping a sample inside out</h3><p class="lead">Watch the latest video from the main channel.</p></div>
   </div>
   <div class="yt">
@@ -466,7 +477,7 @@ a[data-pick]{display:inline-block;font-size:14px}
       <a href="mailto:isthxtaj@gmail.com">isthxtaj@gmail.com</a>
     </div></div>
     <div class="card">
-      <form id="bf">
+      <form id="bf" method="post">
         <fieldset id="picks"><legend>Services · Select all that apply</legend>
         <label><input type="checkbox" value="Recording">Recording</label><label><input type="checkbox" value="Mixing">Mixing</label><label><input type="checkbox" value="Mastering">Mastering</label><label><input type="checkbox" value="Custom Beat">Custom Beat</label><label><input type="checkbox" value="Ready-Made Beat">Ready-Made Beat</label>
         </fieldset>
@@ -485,7 +496,8 @@ a[data-pick]{display:inline-block;font-size:14px}
         <div class="row"><label id="lenw">Length<select id="slen"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4+ hours</option></select></label><label>Artist name<input maxlength="120" placeholder="Your artist name"></label></div>
         <div class="row"><label data-booking-label="Client name">Your name<input required maxlength="120" placeholder="Full name"></label><label>Email<input type="email" autocomplete="email" required maxlength="254" placeholder="Your email"></label></div><div><label>Phone (optional)<input type="tel" id="booking-phone" maxlength="32" autocomplete="tel"></label></div>
         <label>Project details<textarea maxlength="2400" placeholder="What are you working on? Links to references or demos help."></textarea></label>
-        <div class="cf-turnstile" data-theme="dark" data-size="flexible" data-action="booking" data-sitekey="0x4AAAAAAGzVj55MomgWdAEx"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><button class="btn" type="submit">Request a Quote</button>
+        <p class="hint">AJ uses these details to review your project and reply by email. Leave out payment details, passwords and sensitive personal information. Cloudflare checks for spam. <a href="/privacy/" target="_blank" rel="noopener" style="text-decoration:underline">Privacy &amp; cookies</a> · <a href="/privacy/#booking" target="_blank" rel="noopener" style="text-decoration:underline">Booking info</a></p>
+        <div class="cf-turnstile" data-theme="dark" data-size="flexible" data-action="booking" data-sitekey="0x4AAAAAAGzVj55MomgWdAEx"></div><button class="btn" type="submit">Request a Quote</button>
         <div class="ok" id="ok" role="status" tabindex="-1">
           <div class="milestone requested" aria-hidden="true"><div class="medallion"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path class="flight" d="M7 21 40 7 27 41l-6-15-14-5Zm14 5L40 7"/></svg></div></div>
           <strong>Request sent</strong>
@@ -497,22 +509,32 @@ a[data-pick]{display:inline-block;font-size:14px}
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>&copy; isthxtaj? &middot; Music Producer | Mixing Engineer &middot; <a href="tel:+19293796628">(929) 379-6628</a> &middot; <a href="mailto:isthxtaj@gmail.com">isthxtaj@gmail.com</a></span><span>Site by Ferryline Web Studio &middot; <a href="mailto:ferrylinewebstudio@gmail.com">ferrylinewebstudio@gmail.com</a></span></div></footer>
+<footer><div class="wrap"><span>&copy; isthxtaj? &middot; Music Producer | Mixing Engineer &middot; <a href="tel:+19293796628">(929) 379-6628</a> &middot; <a href="mailto:isthxtaj@gmail.com">isthxtaj@gmail.com</a></span><span><a href="/privacy/" style="color:#dec3f7;text-decoration:underline">Privacy &amp; cookies</a> · <a href="/privacy/#booking">Booking info</a> · <button id="mediaReset" type="button" hidden>Reset media permissions</button></span><span>Site by Ferryline Web Studio &middot; <a href="mailto:ferrylinewebstudio@gmail.com">ferrylinewebstudio@gmail.com</a></span></div></footer>
 
 <div class="player idle" id="pl">
   <button id="previewPrompt" type="button">Tap to preview</button>
-  <img id="art" src="https://ugc.production.linktr.ee/d4299e79-6d6a-4dfc-9acb-d73db4104e3c_white-on-purple-logo.jpeg?io=true&size=avatar-v3_0" alt="">
+  <img id="art" src="/logo-circle.svg" alt="">
   <div class="meta"><b id="tt">spacecreator</b><small><span id="ar">isthxtaj?</span> &middot; preview &middot; <a id="am" href="https://music.apple.com/us/artist/isthxtaj/1854192834" target="_blank" rel="noopener">Apple Music &#8599;</a></small><canvas id="miniMeter" width="640" height="36" aria-hidden="true"></canvas><div class="prog"><i id="pf"></i></div></div>
   <button id="pp" class="pp" aria-label="Play">&#9654;</button>
   <button id="nx" aria-label="Next song">&#9197;</button>
   <button id="mn" aria-label="Minimize player">&ndash;</button>
 </div>
+<dialog id="scConsent" aria-labelledby="scConsentTitle"><h3 id="scConsentTitle">Load SoundCloud?</h3><p>This track needs the SoundCloud player. It may use cookies and receive your IP address, device data and listening activity. Your choice lasts until you reload.</p><a href="/privacy/#media" target="_blank" rel="noopener">Privacy &amp; cookies</a><div class="actions"><button class="btn" type="button" id="scNo" autofocus>Skip</button><button class="btn" type="button" id="scYes">Load player</button></div></dialog>
 <audio id="au" crossorigin="anonymous" preload="none"></audio>
 
 <script>
 
 const bookingForm=document.getElementById('bf');
 let lastBooking,requestId;
+function loadCheck(){
+  if(document.getElementById('bookingCheck'))return;
+  const script=document.createElement('script');
+  script.id='bookingCheck';
+  script.src='https://challenges.cloudflare.com/turnstile/v0/api.js';
+  script.onerror=()=>script.remove();
+  document.head.append(script);
+}
+for(const event of ['focusin','input','pointerdown','submit'])bookingForm.addEventListener(event,loadCheck);
 bookingForm.addEventListener('submit',async e=>{
   e.preventDefault();
   const f=e.target,button=f.querySelector('button'),notice=document.getElementById('ok');
@@ -627,7 +649,31 @@ function stopWidget(){
   pl.removeAttribute('aria-busy');
   updateControls(false);
 }
+const resetMedia=document.getElementById('mediaReset');
+resetMedia.onclick=()=>location.reload();
+document.getElementById('loadVideo').onclick=e=>{
+  const template=document.getElementById('videoTemplate');
+  e.currentTarget.parentElement.replaceWith(template.content.cloneNode(true));
+  resetMedia.hidden=false;
+};
+const scConsent=document.getElementById('scConsent');
+let scAllowed=false;
+document.getElementById('scNo').onclick=()=>scConsent.close();
+document.getElementById('scYes').onclick=()=>{
+  scAllowed=true;
+  resetMedia.hidden=false;
+  scConsent.close();
+  startWidget();
+};
 async function startWidget(){
+  if(!scAllowed){
+    au.pause();
+    stopWidget();
+    show();
+    updateControls(false);
+    scConsent.showModal();
+    return;
+  }
   au.pause();
   stopWidget();
   const t=cur();
@@ -726,10 +772,10 @@ function show(){
 }
 function load(){if(!cur())return;au.src=cur().src;if(!pl.classList.contains("idle"))show()}
 // Refresh preview links from Apple in case they change.
-fetch('https://itunes.apple.com/lookup?id='+Object.keys(DB).filter(id=>/^\d+$/.test(id)).join(',')+'&country=us').then(r=>r.json()).then(j=>{
+document.addEventListener('play',()=>fetch('https://itunes.apple.com/lookup?id='+Object.keys(DB).filter(id=>/^\d+$/.test(id)).join(',')+'&country=us').then(r=>r.json()).then(j=>{
   j.results.forEach(x=>{const t=DB[x.trackId];if(t&&x.previewUrl)t.src=x.previewUrl});
   for(const id of LISTS.sc){const t=DB[id];if(t.apple)t.src=DB[t.apple].src}
-  if(!sc&&cur()?.src&&au.paused&&!au.currentTime&&au.src!==new URL(cur().src,document.baseURI).href)au.src=cur().src}).catch(()=>{});
+  if(!sc&&cur()?.src&&au.paused&&!au.currentTime&&au.src!==new URL(cur().src,document.baseURI).href)au.src=cur().src}).catch(()=>{}),{capture:true,once:true});
 load();
 function ensureAudio(){if(ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   ctx=new C();an=ctx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.6;freq=new Uint8Array(an.frequencyBinCount);
